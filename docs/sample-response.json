@@ -5,12 +5,12 @@
   "verdict": "high_risk",
   "findings": [
     {
-      "id": "PERM_BIND_ACCESSIBILITY_SERVICE",
+      "id": "SVC_ACCESSIBILITY_SERVICE",
       "severity": "critical",
-      "category": "permission",
-      "title": "Requests full Accessibility Service control",
-      "description": "Accessibility access allows an app to read what is shown on your screen, capture typed input such as PINs or passwords, and tap buttons on your behalf.",
-      "evidence": "android.permission.BIND_ACCESSIBILITY_SERVICE"
+      "category": "manifest",
+      "title": "Declares an Accessibility Service",
+      "description": "If enabled, an Accessibility Service allows an app to read what is shown on your screen, capture typed input such as PINs or passwords, and tap buttons on your behalf. Detected from the manifest <service> declaration, not <uses-permission>.",
+      "evidence": "<service android:name=\".AccessHelperService\" android:permission=\"android.permission.BIND_ACCESSIBILITY_SERVICE\"> (intent-filter: android.accessibilityservice.AccessibilityService)"
     },
     {
       "id": "PERM_SMS_INTERCEPT",
@@ -64,37 +64,51 @@
     {
       "priority": 2,
       "level": "immediate",
+      "title": "Call your bank from another phone",
+      "action": "Using a separate, safe phone, call your bank's official helpline immediately to monitor your accounts, block compromised cards or UPI access, and flag potential fraud. Do this even if you do not think you logged in.",
+      "reason": "This APK declares an Accessibility Service and requests SMS permissions, which can expose OTPs, screen content, and banking sessions."
+    },
+    {
+      "priority": 3,
+      "level": "immediate",
+      "title": "Call 1930 and report at cybercrime.gov.in",
+      "action": "Call the cybercrime helpline 1930 and file a report at https://cybercrime.gov.in — do this urgently if money was lost or any unauthorized transaction occurred.",
+      "reason": "Prompt reporting improves the chance of freezing fraudulent transfers and officially documenting the incident."
+    },
+    {
+      "priority": 4,
+      "level": "immediate",
+      "title": "Change your UPI PIN from a safe device",
+      "action": "From a separate, safe device, change your UPI PIN for all linked bank accounts and check for unfamiliar UPI mandates or payment requests.",
+      "reason": "Accessibility access and SMS interception can expose UPI credentials, PIN entries, and verification codes."
+    },
+    {
+      "priority": 5,
+      "level": "immediate",
       "title": "Change critical passwords from a safe device",
       "action": "Using a separate trusted device, change passwords for your primary email, banking, payment, and social accounts. Revoke active sessions and replace SMS 2FA with an authenticator app where possible.",
       "reason": "Accessibility and SMS permissions may have exposed passwords, banking details, and one-time passcodes."
     },
     {
-      "priority": 3,
-      "level": "immediate",
-      "title": "Contact your bank or card issuer if you logged in",
-      "action": "Monitor recent transactions and notify your bank's fraud team if you entered credentials, approved unexpected prompts, or saw unfamiliar OTP messages after installing this app.",
-      "reason": "Apps with accessibility and overlay permissions specifically target banking sessions and OTP codes."
-    },
-    {
-      "priority": 4,
+      "priority": 6,
       "level": "high",
       "title": "Revoke Accessibility, Admin, and Install permissions",
       "action": "On the affected device (still offline), open Settings -> Accessibility and disable the app. Also check Settings -> Security -> Device admin apps and disable it, then remove 'Install unknown apps' access.",
       "reason": "Malicious apps often block uninstallation until Accessibility and Device Admin privileges are turned off."
     },
     {
-      "priority": 5,
+      "priority": 7,
       "level": "high",
       "title": "Uninstall the suspicious APK and check for recently added apps",
-      "action": "Go to Settings -> Apps and uninstall 'QuickBank Support' (com.example.quickbank.helper). Review your app list for any other unfamiliar apps installed around the same time and remove them too.",
+      "action": "While still offline, go to Settings -> Apps and uninstall 'QuickBank Support' (com.example.quickbank.helper). Review your app list for any other unfamiliar apps installed around the same time and remove them too.",
       "reason": "Because the app requests REQUEST_INSTALL_PACKAGES, it may have attempted to install additional apps."
     },
     {
-      "priority": 6,
+      "priority": 8,
       "level": "recommended",
-      "title": "Run Google Play Protect and consider a factory reset",
-      "action": "After reconnecting, run a full scan in Google Play -> Play Protect. If you cannot verify the app is gone or noticed unexplained activity, back up personal files (not apps) and perform a factory reset.",
-      "reason": "Static analysis cannot guarantee no secondary persistence was established on the device."
+      "title": "Run Google Play Protect after uninstalling, or factory reset offline",
+      "action": "Run a full scan in Google Play -> Play Protect only after successfully uninstalling the suspicious app. If uninstall fails, factory reset the device without reconnecting to the internet.",
+      "reason": "Reconnecting before removal allows active data theft or remote commands, and static analysis cannot guarantee no secondary persistence was established."
     }
   ]
 }

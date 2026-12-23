@@ -18,12 +18,18 @@ Accepts a suspicious Android APK via `multipart/form-data`, performs static insp
 | Form Field | Type | Required | Constraints | Description |
 | --- | --- | --- | --- | --- |
 | `file` | binary | Yes | `.apk` extension / valid APK archive (ZIP containing `AndroidManifest.xml`), max 100 MB | The suspicious APK file to analyze statically. |
+| `lang` | string | No | `"en"` \| `"hi"` (default: `"en"`) | Language for user-facing text in the response (`title`, `description`, `action`, `reason`). |
+
+#### CORS
+
+- CORS **must** allow requests from the frontend origin `http://localhost:5173` (e.g., `Access-Control-Allow-Origin: http://localhost:5173`, allowing `POST` and `OPTIONS`).
 
 #### Example Request
 
 ```bash
 curl -X POST http://localhost:8000/analyze \
-  -F "file=@suspicious.apk;type=application/vnd.android.package-archive"
+  -F "file=@suspicious.apk;type=application/vnd.android.package-archive" \
+  -F "lang=en"
 ```
 
 ---
@@ -55,12 +61,14 @@ curl -X POST http://localhost:8000/analyze \
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | Yes | Stable rule or indicator identifier (e.g., `PERM_ACCESSIBILITY_SERVICE`). |
+| `id` | `string` | Yes | Stable rule or indicator identifier (e.g., `SVC_ACCESSIBILITY_SERVICE`). |
 | `severity` | `string` (enum) | Yes | `"critical"` \| `"high"` \| `"medium"` \| `"low"` \| `"info"`. |
 | `category` | `string` (enum) | Yes | `"permission"` \| `"manifest"` \| `"network"` \| `"code_pattern"` \| `"signature"` \| `"certificate"` \| `"reputation"`. |
 | `title` | `string` | Yes | Short, plain-language summary of the risk. |
 | `description` | `string` | Yes | Explanation of why this matters to the user and what an attacker could do. |
-| `evidence` | `string` | Yes | Exact static artifact supporting the finding (permission name, manifest flag, string/URL, certificate subject, or hash match). |
+| `evidence` | `string` | Yes | Exact static artifact supporting the finding (permission name, manifest flag, service declaration, string/URL, certificate subject, or hash match). |
+
+> **Accessibility Detection Note:** Accessibility abuse **must** be detected from the `<service>` declaration in `AndroidManifest.xml` (e.g., a `<service>` with `android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"` and/or an `<intent-filter>` for `android.accessibilityservice.AccessibilityService`), **not** from `<uses-permission>`. Report these findings under category `"manifest"`.
 
 #### `ChecklistItem` Object Schema
 
@@ -71,6 +79,14 @@ curl -X POST http://localhost:8000/analyze \
 | `title` | `string` | Yes | Short action headline. |
 | `action` | `string` | Yes | Clear, concrete instruction the user can follow on the affected device (or from a safe device for account changes). |
 | `reason` | `string` | Yes | Plain-language link between this step and the detected risk(s). |
+
+#### Checklist Generation Rules
+
+- **Sequential priorities:** `priority` values must be strictly sequential integers starting at `1` (`1, 2, 3, ...`) with no gaps or duplicates.
+- **Unconditional bank call for SMS/accessibility risk:** When SMS or accessibility findings are present, include an `immediate`, **unconditional** step telling the user to call their bank from another phone (do not gate it on whether they logged in).
+- **Cybercrime reporting:** Include an `immediate` step instructing the user to call `1930` and report at `cybercrime.gov.in`, urgently if money was lost.
+- **UPI PIN rotation:** When financial, SMS, or accessibility risks are present, include a step to change the UPI PIN from a safe device (in addition to changing critical passwords from a safe device).
+- **Play Protect & failed-uninstall fallback:** Instruct the user to run Google Play Protect **only after uninstalling** the suspicious APK. If uninstalling fails, instruct them to **factory reset without reconnecting** to the internet.
 
 See [sample-response.json](sample-response.json) for a complete example payload.
 
@@ -92,6 +108,7 @@ All error responses use a consistent JSON envelope:
 | HTTP Status | `error.code` | When Returned | Example `error.message` |
 | --- | --- | --- | --- |
 | `400` | `missing_file` | Request does not include a `file` field or the upload is empty (0 bytes). | `Missing required multipart field 'file'.` |
+| `400` | `invalid_lang` | Optional `lang` field is not `"en"` or `"hi"`. | `Invalid 'lang' value. Expected 'en' or 'hi'.` |
 | `400` | `invalid_apk` | Uploaded file is not a valid ZIP/APK archive or is missing `AndroidManifest.xml`. | `Uploaded file is not a valid APK archive.` |
 | `400` | `corrupted_archive` | Archive headers/entries are malformed, truncated, or unsafe to parse (e.g., zip bomb guard triggered). | `APK archive is corrupted or could not be safely inspected.` |
 | `413` | `file_too_large` | Uploaded file exceeds the configured maximum size limit (100 MB). | `File exceeds the maximum allowed size of 100 MB.` |
