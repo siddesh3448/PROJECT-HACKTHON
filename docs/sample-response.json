@@ -1,0 +1,100 @@
+{
+  "sha256": "a3f1c8d4e9b207561c4f8a92d3e7b1046f8c2a5d9e1b3074c6a8d2e5f9b10347",
+  "app_name": "QuickBank Support",
+  "package": "com.example.quickbank.helper",
+  "verdict": "high_risk",
+  "findings": [
+    {
+      "id": "PERM_BIND_ACCESSIBILITY_SERVICE",
+      "severity": "critical",
+      "category": "permission",
+      "title": "Requests full Accessibility Service control",
+      "description": "Accessibility access allows an app to read what is shown on your screen, capture typed input such as PINs or passwords, and tap buttons on your behalf.",
+      "evidence": "android.permission.BIND_ACCESSIBILITY_SERVICE"
+    },
+    {
+      "id": "PERM_SMS_INTERCEPT",
+      "severity": "high",
+      "category": "permission",
+      "title": "Can read and intercept incoming SMS messages",
+      "description": "This app can read one-time passwords (OTPs) and banking verification codes sent via SMS, allowing attackers to take over accounts.",
+      "evidence": "android.permission.RECEIVE_SMS, android.permission.READ_SMS"
+    },
+    {
+      "id": "PERM_REQUEST_INSTALL_PACKAGES",
+      "severity": "high",
+      "category": "permission",
+      "title": "Can prompt installation of additional APKs",
+      "description": "Suspicious apps often use this permission to drop secondary malware or fake updates after installation.",
+      "evidence": "android.permission.REQUEST_INSTALL_PACKAGES"
+    },
+    {
+      "id": "PERM_SYSTEM_ALERT_WINDOW",
+      "severity": "medium",
+      "category": "permission",
+      "title": "Can draw overlays over other apps",
+      "description": "Overlay permissions can be abused to display fake login screens on top of legitimate banking or email apps.",
+      "evidence": "android.permission.SYSTEM_ALERT_WINDOW"
+    },
+    {
+      "id": "NET_CLEARTEXT_HTTP",
+      "severity": "medium",
+      "category": "network",
+      "title": "Allows unencrypted HTTP traffic",
+      "description": "The manifest permits cleartext network connections, which can expose transmitted data and is common in hurriedly built malicious apps.",
+      "evidence": "android:usesCleartextTraffic=\"true\""
+    },
+    {
+      "id": "CERT_SELF_SIGNED_DEBUG",
+      "severity": "low",
+      "category": "certificate",
+      "title": "Signed with a generic self-signed certificate",
+      "description": "The signing certificate does not appear to match an established publisher identity, which increases the risk of impersonation.",
+      "evidence": "CN=Android Debug, O=Android, C=US"
+    }
+  ],
+  "checklist": [
+    {
+      "priority": 1,
+      "level": "immediate",
+      "title": "Disconnect the affected phone from the internet",
+      "action": "Turn on Airplane Mode on the affected device (and keep Wi-Fi off) to stop the app from sending data, receiving commands, or downloading extra payloads.",
+      "reason": "Prevents active remote control, OTP exfiltration, and secondary APK downloads while you clean up."
+    },
+    {
+      "priority": 2,
+      "level": "immediate",
+      "title": "Change critical passwords from a safe device",
+      "action": "Using a separate trusted device, change passwords for your primary email, banking, payment, and social accounts. Revoke active sessions and replace SMS 2FA with an authenticator app where possible.",
+      "reason": "Accessibility and SMS permissions may have exposed passwords, banking details, and one-time passcodes."
+    },
+    {
+      "priority": 3,
+      "level": "immediate",
+      "title": "Contact your bank or card issuer if you logged in",
+      "action": "Monitor recent transactions and notify your bank's fraud team if you entered credentials, approved unexpected prompts, or saw unfamiliar OTP messages after installing this app.",
+      "reason": "Apps with accessibility and overlay permissions specifically target banking sessions and OTP codes."
+    },
+    {
+      "priority": 4,
+      "level": "high",
+      "title": "Revoke Accessibility, Admin, and Install permissions",
+      "action": "On the affected device (still offline), open Settings -> Accessibility and disable the app. Also check Settings -> Security -> Device admin apps and disable it, then remove 'Install unknown apps' access.",
+      "reason": "Malicious apps often block uninstallation until Accessibility and Device Admin privileges are turned off."
+    },
+    {
+      "priority": 5,
+      "level": "high",
+      "title": "Uninstall the suspicious APK and check for recently added apps",
+      "action": "Go to Settings -> Apps and uninstall 'QuickBank Support' (com.example.quickbank.helper). Review your app list for any other unfamiliar apps installed around the same time and remove them too.",
+      "reason": "Because the app requests REQUEST_INSTALL_PACKAGES, it may have attempted to install additional apps."
+    },
+    {
+      "priority": 6,
+      "level": "recommended",
+      "title": "Run Google Play Protect and consider a factory reset",
+      "action": "After reconnecting, run a full scan in Google Play -> Play Protect. If you cannot verify the app is gone or noticed unexplained activity, back up personal files (not apps) and perform a factory reset.",
+      "reason": "Static analysis cannot guarantee no secondary persistence was established on the device."
+    }
+  ]
+}
